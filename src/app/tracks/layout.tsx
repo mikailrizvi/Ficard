@@ -1,0 +1,16 @@
+import { Sidebar } from '@/components/layout/Sidebar';
+
+export default function TracksLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="min-h-screen bg-background">
+            <Sidebar />
+            <main className="main-content">
+                {children}
+            </main>
+        </div>
+    );
+}
