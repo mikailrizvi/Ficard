@@ -34,13 +34,22 @@ export async function updateSession(request: NextRequest) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    // Protect dashboard routes
+    const pathname = request.nextUrl.pathname;
+
+    // Redirect authenticated users away from login/signup pages
+    if (user && (pathname === '/login' || pathname === '/signup')) {
+        const url = request.nextUrl.clone();
+        url.pathname = '/dashboard';
+        return NextResponse.redirect(url);
+    }
+
+    // Protect dashboard routes - redirect unauthenticated users to login
     if (
         !user &&
-        (request.nextUrl.pathname.startsWith('/dashboard') ||
-            request.nextUrl.pathname.startsWith('/tracks') ||
-            request.nextUrl.pathname.startsWith('/cards') ||
-            request.nextUrl.pathname.startsWith('/analytics'))
+        (pathname.startsWith('/dashboard') ||
+            pathname.startsWith('/tracks') ||
+            pathname.startsWith('/cards') ||
+            pathname.startsWith('/analytics'))
     ) {
         const url = request.nextUrl.clone();
         url.pathname = '/login';
@@ -49,3 +58,4 @@ export async function updateSession(request: NextRequest) {
 
     return supabaseResponse;
 }
+
