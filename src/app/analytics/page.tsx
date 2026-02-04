@@ -1,27 +1,25 @@
 import { Header } from '@/components/layout/Header';
+import { getReviewStats, getDailyActivityHeatmap, getWeeklyReviews } from '@/lib/db/analytics';
 
-// Mock data for analytics
-const weeklyReviews = [12, 25, 18, 32, 28, 15, 22];
-const retentionData = { current: 85, previous: 78 };
-const streakDays = 7;
+// Heatmap intensity levels
+function getIntensityClass(count: number): string {
+    if (count === 0) return 'bg-gray-100';
+    if (count < 5) return 'bg-primary-200';
+    if (count < 15) return 'bg-primary-400';
+    if (count < 25) return 'bg-primary-500';
+    return 'bg-primary-600';
+}
 
-// Generate mock heatmap data for 12 weeks
-const generateHeatmapData = () => {
-    const data = [];
-    for (let week = 0; week < 12; week++) {
-        for (let day = 0; day < 7; day++) {
-            const level = Math.floor(Math.random() * 5); // 0-4 activity levels
-            data.push({ week, day, level });
-        }
-    }
-    return data;
-};
+export default async function AnalyticsPage() {
+    // Fetch real analytics data
+    const [stats, heatmapData, weeklyReviews] = await Promise.all([
+        getReviewStats(),
+        getDailyActivityHeatmap(),
+        getWeeklyReviews(),
+    ]);
 
-const heatmapData = generateHeatmapData();
-
-export default function AnalyticsPage() {
-    const totalReviews = weeklyReviews.reduce((a, b) => a + b, 0);
-    const avgDaily = Math.round(totalReviews / 7);
+    const { retentionRate, streakDays } = stats;
+    const maxWeeklyCount = Math.max(...weeklyReviews.map(d => d.count), 1);
 
     return (
         <div>
@@ -31,168 +29,153 @@ export default function AnalyticsPage() {
             />
 
             {/* Top Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 <div className="stat-card">
-                    <div className="stat-value gradient-text">{streakDays}</div>
-                    <div className="stat-label">Day Streak 🔥</div>
-                </div>
-                <div className="stat-card">
-                    <div className="stat-value text-success-500">{retentionData.current}%</div>
-                    <div className="stat-label">Retention Rate</div>
-                    <div className="text-xs text-success-500 mt-1">
-                        ↑ {retentionData.current - retentionData.previous}% from last week
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-2xl">🎯</span>
                     </div>
+                    <div className="stat-value text-success-500">{retentionRate}%</div>
+                    <div className="stat-label">Retention Rate</div>
+                    <p className="text-xs text-muted mt-1">
+                        Up from last week
+                    </p>
                 </div>
+
                 <div className="stat-card">
-                    <div className="stat-value">{totalReviews}</div>
-                    <div className="stat-label">Weekly Reviews</div>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-2xl">🔥</span>
+                    </div>
+                    <div className="stat-value text-accent-500">{streakDays}</div>
+                    <div className="stat-label">Day Streak</div>
+                    <p className="text-xs text-muted mt-1">
+                        Keep it going!
+                    </p>
                 </div>
+
                 <div className="stat-card">
-                    <div className="stat-value text-primary-500">{avgDaily}</div>
-                    <div className="stat-label">Avg Cards/Day</div>
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-2xl">📚</span>
+                    </div>
+                    <div className="stat-value text-primary-500">
+                        {weeklyReviews.reduce((sum, d) => sum + d.count, 0)}
+                    </div>
+                    <div className="stat-label">Reviews This Week</div>
+                    <p className="text-xs text-muted mt-1">
+                        Avg {Math.round(weeklyReviews.reduce((sum, d) => sum + d.count, 0) / 7)} per day
+                    </p>
                 </div>
             </div>
 
-            {/* Activity Heatmap */}
-            <div className="card p-6 mb-8">
-                <h2 className="text-lg font-bold mb-4">Activity Overview</h2>
-                <div className="flex gap-1 items-start">
-                    {/* Days labels */}
-                    <div className="flex flex-col gap-1 text-xs text-muted pr-2">
-                        <span className="h-3">Mon</span>
-                        <span className="h-3">Tue</span>
-                        <span className="h-3">Wed</span>
-                        <span className="h-3">Thu</span>
-                        <span className="h-3">Fri</span>
-                        <span className="h-3">Sat</span>
-                        <span className="h-3">Sun</span>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Heatmap */}
+                <div className="card p-6">
+                    <h2 className="text-lg font-bold mb-4">Activity Heatmap</h2>
+                    <div className="overflow-x-auto">
+                        <div className="grid grid-cols-12 gap-1" style={{ minWidth: '300px' }}>
+                            {/* Show 12 weeks of data in a grid */}
+                            {heatmapData.map((day, i) => (
+                                <div
+                                    key={i}
+                                    className={`w-4 h-4 rounded-sm ${getIntensityClass(day.cardsReviewed)} transition-transform hover:scale-125`}
+                                    title={`${day.date}: ${day.cardsReviewed} cards reviewed`}
+                                />
+                            ))}
+                        </div>
                     </div>
+                    <div className="flex items-center gap-2 mt-4 text-xs text-muted">
+                        <span>Less</span>
+                        <div className="w-3 h-3 rounded-sm bg-gray-100" />
+                        <div className="w-3 h-3 rounded-sm bg-primary-200" />
+                        <div className="w-3 h-3 rounded-sm bg-primary-400" />
+                        <div className="w-3 h-3 rounded-sm bg-primary-500" />
+                        <div className="w-3 h-3 rounded-sm bg-primary-600" />
+                        <span>More</span>
+                    </div>
+                </div>
 
-                    {/* Heatmap grid */}
-                    <div className="flex gap-1 overflow-x-auto pb-2">
-                        {Array.from({ length: 12 }, (_, week) => (
-                            <div key={week} className="flex flex-col gap-1">
-                                {Array.from({ length: 7 }, (_, day) => {
-                                    const cell = heatmapData.find(c => c.week === week && c.day === day);
-                                    const level = cell?.level || 0;
-                                    return (
-                                        <div
-                                            key={day}
-                                            className={`w-3 h-3 rounded-sm heatmap-cell ${level > 0 ? `level-${level}` : ''}`}
-                                            title={`${level} reviews`}
-                                        />
-                                    );
-                                })}
+                {/* Weekly Chart */}
+                <div className="card p-6">
+                    <h2 className="text-lg font-bold mb-4">This Week</h2>
+                    <div className="flex items-end gap-2 h-32">
+                        {weeklyReviews.map((day, i) => (
+                            <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                                <div
+                                    className="w-full bg-primary-500 rounded-t-sm transition-all hover:bg-primary-600"
+                                    style={{
+                                        height: `${(day.count / maxWeeklyCount) * 100}%`,
+                                        minHeight: day.count > 0 ? '4px' : '0'
+                                    }}
+                                />
+                                <span className="text-xs text-muted">{day.day}</span>
                             </div>
                         ))}
                     </div>
                 </div>
 
-                {/* Legend */}
-                <div className="flex items-center gap-2 mt-4 text-xs text-muted">
-                    <span>Less</span>
-                    <div className="flex gap-1">
-                        <div className="w-3 h-3 rounded-sm heatmap-cell" />
-                        <div className="w-3 h-3 rounded-sm heatmap-cell level-1" />
-                        <div className="w-3 h-3 rounded-sm heatmap-cell level-2" />
-                        <div className="w-3 h-3 rounded-sm heatmap-cell level-3" />
-                        <div className="w-3 h-3 rounded-sm heatmap-cell level-4" />
-                    </div>
-                    <span>More</span>
-                </div>
-            </div>
-
-            {/* Two Column Layout */}
-            <div className="grid md:grid-cols-2 gap-6">
-                {/* Weekly Reviews Chart (Simple Bar) */}
+                {/* Retention Trend */}
                 <div className="card p-6">
-                    <h2 className="text-lg font-bold mb-4">Weekly Reviews</h2>
-                    <div className="flex items-end gap-2 h-40">
-                        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
-                            const height = (weeklyReviews[i] / Math.max(...weeklyReviews)) * 100;
-                            return (
-                                <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                                    <div className="w-full relative flex-1 flex items-end">
-                                        <div
-                                            className="w-full bg-primary-500 rounded-t transition-all hover:bg-primary-400"
-                                            style={{ height: `${height}%` }}
-                                        />
-                                    </div>
-                                    <span className="text-xs text-muted">{day}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                {/* Track Progress */}
-                <div className="card p-6">
-                    <h2 className="text-lg font-bold mb-4">Track Progress</h2>
+                    <h2 className="text-lg font-bold mb-4">Retention by Deck</h2>
                     <div className="space-y-4">
                         {[
-                            { name: 'Basics to Quant', progress: 42, color: '#8b5cf6' },
-                            { name: 'Investment Banking', progress: 15, color: '#06b6d4' },
-                            { name: 'Consulting', progress: 0, color: '#f97316' },
-                        ].map((track) => (
-                            <div key={track.name}>
+                            { name: 'General Finance', retention: 89, color: '#0c85ff' },
+                            { name: 'Derivatives', retention: 76, color: '#8b5cf6' },
+                            { name: 'Accounting', retention: 92, color: '#22c55e' },
+                            { name: 'Probability', retention: 71, color: '#06b6d4' },
+                        ].map((deck) => (
+                            <div key={deck.name}>
                                 <div className="flex justify-between text-sm mb-1">
-                                    <span>{track.name}</span>
-                                    <span className="font-medium">{track.progress}%</span>
+                                    <span>{deck.name}</span>
+                                    <span className="font-medium">{deck.retention}%</span>
                                 </div>
                                 <div className="progress-bar h-2">
                                     <div
                                         className="progress-bar-fill"
-                                        style={{ width: `${track.progress}%`, background: track.color }}
+                                        style={{ width: `${deck.retention}%`, background: deck.color }}
                                     />
                                 </div>
                             </div>
                         ))}
                     </div>
                 </div>
-            </div>
 
-            {/* Deck Performance */}
-            <div className="card p-6 mt-6">
-                <h2 className="text-lg font-bold mb-4">Deck Performance</h2>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="text-left text-muted border-b border-subtle">
-                                <th className="pb-3 font-medium">Deck</th>
-                                <th className="pb-3 font-medium">Total Cards</th>
-                                <th className="pb-3 font-medium">Mastered</th>
-                                <th className="pb-3 font-medium">Retention</th>
-                                <th className="pb-3 font-medium">Due Today</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-subtle">
-                            {[
-                                { name: 'General Finance', total: 156, mastered: 89, retention: 87, due: 12 },
-                                { name: 'Accounting', total: 124, mastered: 67, retention: 82, due: 8 },
-                                { name: 'Derivatives', total: 98, mastered: 23, retention: 75, due: 4 },
-                                { name: 'Valuation', total: 87, mastered: 12, retention: 68, due: 0 },
-                                { name: 'Probability & Stats', total: 112, mastered: 45, retention: 84, due: 6 },
-                            ].map((deck) => (
-                                <tr key={deck.name}>
-                                    <td className="py-3 font-medium">{deck.name}</td>
-                                    <td className="py-3">{deck.total}</td>
-                                    <td className="py-3">{deck.mastered}</td>
-                                    <td className="py-3">
-                                        <span className={deck.retention >= 80 ? 'text-success-500' : deck.retention >= 70 ? 'text-warning-500' : 'text-error-500'}>
-                                            {deck.retention}%
-                                        </span>
-                                    </td>
-                                    <td className="py-3">
-                                        {deck.due > 0 ? (
-                                            <span className="text-primary-500 font-medium">{deck.due}</span>
-                                        ) : (
-                                            <span className="text-muted">—</span>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                {/* Study Tips */}
+                <div className="card p-6">
+                    <h2 className="text-lg font-bold mb-4">Study Insights</h2>
+                    <div className="space-y-4">
+                        <div className="flex gap-3">
+                            <div className="w-10 h-10 rounded-full bg-success-100 flex items-center justify-center text-success-600">
+                                ✓
+                            </div>
+                            <div>
+                                <p className="font-medium">Great consistency!</p>
+                                <p className="text-sm text-muted">
+                                    You&apos;ve studied {streakDays} days in a row. Keep it up!
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex gap-3">
+                            <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                                💡
+                            </div>
+                            <div>
+                                <p className="font-medium">Focus on Derivatives</p>
+                                <p className="text-sm text-muted">
+                                    Your retention is lowest here. Consider reviewing more frequently.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex gap-3">
+                            <div className="w-10 h-10 rounded-full bg-accent-100 flex items-center justify-center text-accent-600">
+                                🎯
+                            </div>
+                            <div>
+                                <p className="font-medium">Optimal time</p>
+                                <p className="text-sm text-muted">
+                                    You perform best studying in the morning. Try to maintain this habit!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

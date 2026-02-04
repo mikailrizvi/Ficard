@@ -1,65 +1,9 @@
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
+import { getDecksWithStats } from '@/lib/db/decks';
 
-const decks = [
-    {
-        id: 'general-finance',
-        title: 'General Finance',
-        description: 'Core concepts in corporate finance, time value of money, and financial statements.',
-        category: 'Foundation',
-        totalCards: 156,
-        dueCards: 12,
-        masteredCards: 89,
-        color: '#0c85ff',
-        icon: '💰',
-    },
-    {
-        id: 'accounting',
-        title: 'Accounting',
-        description: 'Financial accounting principles, income statements, balance sheets, and cash flows.',
-        category: 'Foundation',
-        totalCards: 124,
-        dueCards: 8,
-        masteredCards: 67,
-        color: '#22c55e',
-        icon: '📒',
-    },
-    {
-        id: 'derivatives',
-        title: 'Derivatives',
-        description: 'Options, futures, swaps, and other derivative instruments with pricing models.',
-        category: 'Advanced',
-        totalCards: 98,
-        dueCards: 4,
-        masteredCards: 23,
-        color: '#8b5cf6',
-        icon: '📈',
-    },
-    {
-        id: 'valuation',
-        title: 'Valuation',
-        description: 'DCF, comparables, precedent transactions, and other valuation methodologies.',
-        category: 'Core',
-        totalCards: 87,
-        dueCards: 0,
-        masteredCards: 12,
-        color: '#f97316',
-        icon: '🎯',
-    },
-    {
-        id: 'probability',
-        title: 'Probability & Stats',
-        description: 'Probability theory, statistical inference, and quantitative methods.',
-        category: 'Quantitative',
-        totalCards: 112,
-        dueCards: 6,
-        masteredCards: 45,
-        color: '#06b6d4',
-        icon: '🎲',
-    },
-];
-
-export default function CardsPage() {
+export default async function CardsPage() {
+    const decks = await getDecksWithStats();
     const totalDue = decks.reduce((sum, d) => sum + d.dueCards, 0);
 
     return (
@@ -103,28 +47,30 @@ export default function CardsPage() {
             {/* Deck Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 stagger-animation">
                 {decks.map((deck) => {
-                    const masteryPercent = Math.round((deck.masteredCards / deck.totalCards) * 100);
+                    const masteryPercent = deck.totalCards > 0
+                        ? Math.round((deck.masteredCards / deck.totalCards) * 100)
+                        : 0;
 
                     return (
                         <Link
                             key={deck.id}
-                            href={`/cards/${deck.id}`}
+                            href={`/cards/${deck.slug}`}
                             className="card card-interactive p-5"
                         >
                             <div className="flex items-start gap-4 mb-4">
                                 <div
                                     className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                                    style={{ backgroundColor: `${deck.color}20` }}
+                                    style={{ backgroundColor: `${deck.color || '#0c85ff'}20` }}
                                 >
-                                    {deck.icon}
+                                    {deck.icon || '📚'}
                                 </div>
                                 <div className="flex-1">
                                     <h3 className="font-bold mb-1">{deck.title}</h3>
                                     <span
                                         className="text-xs font-medium px-2 py-0.5 rounded-full"
                                         style={{
-                                            backgroundColor: `${deck.color}20`,
-                                            color: deck.color
+                                            backgroundColor: `${deck.color || '#0c85ff'}20`,
+                                            color: deck.color || '#0c85ff'
                                         }}
                                     >
                                         {deck.category}
@@ -145,7 +91,7 @@ export default function CardsPage() {
                                 <div className="progress-bar h-1.5">
                                     <div
                                         className="progress-bar-fill"
-                                        style={{ width: `${masteryPercent}%`, background: deck.color }}
+                                        style={{ width: `${masteryPercent}%`, background: deck.color || '#0c85ff' }}
                                     />
                                 </div>
                             </div>
@@ -162,6 +108,12 @@ export default function CardsPage() {
                         </Link>
                     );
                 })}
+
+                {decks.length === 0 && (
+                    <div className="col-span-3 card p-8 text-center text-muted">
+                        <p>No decks available. Run the seed.sql file in Supabase to add content.</p>
+                    </div>
+                )}
 
                 {/* Add Custom Deck Card */}
                 <button className="card p-5 border-2 border-dashed border-gray-300 hover:border-primary-500 transition-colors flex flex-col items-center justify-center gap-2 text-muted hover:text-foreground">

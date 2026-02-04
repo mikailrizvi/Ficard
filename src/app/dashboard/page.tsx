@@ -1,27 +1,29 @@
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
+import { getTracksWithProgress } from '@/lib/db/tracks';
+import { getReviewStats, getRecentActivity } from '@/lib/db/analytics';
+import { getDecksWithStats } from '@/lib/db/decks';
 
-// Mock data for demonstration
-const stats = [
-    { label: 'Cards Due', value: '24', icon: '📚', color: 'var(--primary-500)' },
-    { label: 'Streak', value: '7', suffix: 'days', icon: '🔥', color: 'var(--accent-500)' },
-    { label: 'Retention', value: '85', suffix: '%', icon: '🎯', color: 'var(--success-500)' },
-    { label: 'Track Progress', value: '42', suffix: '%', icon: '📈', color: 'var(--track-quant)' },
-];
+export default async function DashboardPage() {
+    // Fetch real data from Supabase
+    // Note: userId is undefined until auth is implemented
+    const [tracks, stats, activity, decks] = await Promise.all([
+        getTracksWithProgress(),
+        getReviewStats(),
+        getRecentActivity(),
+        getDecksWithStats(),
+    ]);
 
-const tracks = [
-    { id: 'quant', title: 'Basics to Quant', progress: 42, color: '#8b5cf6', blocks: 12 },
-    { id: 'ib', title: 'Investment Banking', progress: 15, color: '#06b6d4', blocks: 10 },
-    { id: 'consulting', title: 'Consulting', progress: 0, color: '#f97316', blocks: 8 },
-];
+    // Calculate total due cards across all decks
+    const totalDueCards = decks.reduce((sum, d) => sum + d.dueCards, 0);
 
-const recentActivity = [
-    { type: 'review', text: 'Reviewed 15 Derivatives flashcards', time: '2 hours ago' },
-    { type: 'lesson', text: 'Completed "Probability Foundations"', time: '5 hours ago' },
-    { type: 'achievement', text: 'Earned 7-day streak badge!', time: '1 day ago' },
-];
+    const statsData = [
+        { label: 'Cards Due', value: String(totalDueCards), icon: '📚', color: 'var(--primary-500)' },
+        { label: 'Streak', value: String(stats.streakDays), suffix: 'days', icon: '🔥', color: 'var(--accent-500)' },
+        { label: 'Retention', value: String(stats.retentionRate), suffix: '%', icon: '🎯', color: 'var(--success-500)' },
+        { label: 'Track Progress', value: tracks.length > 0 ? String(tracks[0].progressPercent) : '0', suffix: '%', icon: '📈', color: 'var(--track-quant)' },
+    ];
 
-export default function DashboardPage() {
     return (
         <div>
             <Header
@@ -36,7 +38,7 @@ export default function DashboardPage() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                {stats.map((stat) => (
+                {statsData.map((stat) => (
                     <div key={stat.label} className="stat-card">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-2xl">{stat.icon}</span>
@@ -68,13 +70,13 @@ export default function DashboardPage() {
                         {tracks.map((track) => (
                             <Link
                                 key={track.id}
-                                href={`/tracks/${track.id}`}
+                                href={`/tracks/${track.slug}`}
                                 className="card card-interactive p-4 block"
                             >
                                 <div className="flex items-center gap-4">
                                     <div
                                         className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold"
-                                        style={{ backgroundColor: track.color }}
+                                        style={{ backgroundColor: track.color || '#8b5cf6' }}
                                     >
                                         {track.title.charAt(0)}
                                     </div>
@@ -85,17 +87,22 @@ export default function DashboardPage() {
                                                 <div className="progress-bar h-2">
                                                     <div
                                                         className="progress-bar-fill"
-                                                        style={{ width: `${track.progress}%`, background: track.color }}
+                                                        style={{ width: `${track.progressPercent}%`, background: track.color || '#8b5cf6' }}
                                                     />
                                                 </div>
                                             </div>
-                                            <span className="text-sm text-muted">{track.progress}%</span>
+                                            <span className="text-sm text-muted">{track.progressPercent}%</span>
                                         </div>
                                     </div>
-                                    <span className="text-sm text-muted">{track.blocks} blocks</span>
+                                    <span className="text-sm text-muted">{track.totalBlocks} blocks</span>
                                 </div>
                             </Link>
                         ))}
+                        {tracks.length === 0 && (
+                            <div className="card p-8 text-center text-muted">
+                                <p>No tracks available. Run the seed.sql file in Supabase to add content.</p>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -104,19 +111,24 @@ export default function DashboardPage() {
                     <h2 className="text-xl font-bold mb-4">Recent Activity</h2>
                     <div className="card p-4">
                         <div className="space-y-4">
-                            {recentActivity.map((activity, i) => (
+                            {activity.map((act, i) => (
                                 <div key={i} className="flex gap-3">
                                     <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm">
-                                        {activity.type === 'review' && '📖'}
-                                        {activity.type === 'lesson' && '✅'}
-                                        {activity.type === 'achievement' && '🏆'}
+                                        {act.type === 'review' && '📖'}
+                                        {act.type === 'lesson' && '✅'}
+                                        {act.type === 'achievement' && '🏆'}
                                     </div>
                                     <div>
-                                        <p className="text-sm">{activity.text}</p>
-                                        <p className="text-xs text-muted">{activity.time}</p>
+                                        <p className="text-sm">{act.text}</p>
+                                        <p className="text-xs text-muted">{act.time}</p>
                                     </div>
                                 </div>
                             ))}
+                            {activity.length === 0 && (
+                                <p className="text-sm text-muted text-center py-4">
+                                    No activity yet. Start studying!
+                                </p>
+                            )}
                         </div>
                     </div>
 
