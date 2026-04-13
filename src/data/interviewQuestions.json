@@ -1,0 +1,92 @@
+{
+  "quantResearch": [
+    {
+      "id": "qr-001",
+      "question": "You roll two fair dice. What is the probability that their sum is 7?",
+      "difficulty": "easy",
+      "firmType": "General",
+      "answer": "There are 36 total outcomes. The pairs summing to 7 are: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — six outcomes. P = 6/36 = 1/6 ≈ 16.7%."
+    },
+    {
+      "id": "qr-002",
+      "question": "Derive the variance of a sum of two random variables X and Y.",
+      "difficulty": "medium",
+      "firmType": "Hedge Fund",
+      "answer": "Var(X+Y) = E[(X+Y)²] - (E[X+Y])²\n= E[X² + 2XY + Y²] - (E[X] + E[Y])²\n= E[X²] + 2E[XY] + E[Y²] - E[X]² - 2E[X]E[Y] - E[Y]²\n= Var(X) + Var(Y) + 2Cov(X,Y)\n\nIf X and Y are independent, Cov(X,Y) = 0 so Var(X+Y) = Var(X) + Var(Y)."
+    },
+    {
+      "id": "qr-003",
+      "question": "Explain the difference between correlation and causation. Give a finance example.",
+      "difficulty": "easy",
+      "firmType": "Asset Management",
+      "answer": "Correlation measures statistical co-movement between two variables. Causation implies one variable directly influences the other. Example: Ice cream sales and drowning deaths are correlated (both increase in summer) but ice cream doesn't cause drowning — the confounding variable is temperature/season. In finance: two stocks may be correlated because they're in the same sector, not because one causes the other to move."
+    },
+    {
+      "id": "qr-004",
+      "question": "You have a biased coin with P(H) = 0.6. How would you use it to simulate a fair coin?",
+      "difficulty": "hard",
+      "firmType": "HFT",
+      "answer": "Von Neumann's trick: Flip the coin twice.\n- HT → call it 'Heads' (prob = 0.6 × 0.4 = 0.24)\n- TH → call it 'Tails' (prob = 0.4 × 0.6 = 0.24)\n- HH or TT → discard and repeat\n\nSince P(HT) = P(TH), the outcomes are equally likely. Expected flips per fair result: 2/0.48 ≈ 4.17."
+    },
+    {
+      "id": "qr-005",
+      "question": "What is the expected number of coin flips to get the first head with a fair coin?",
+      "difficulty": "easy",
+      "firmType": "General",
+      "answer": "This follows a geometric distribution with p = 0.5. E[X] = 1/p = 1/0.5 = 2 flips."
+    }
+  ],
+  "quantTrading": [
+    {
+      "id": "qt-001",
+      "question": "A stock is at $100. You buy a $105 call for $3 and sell a $110 call for $1 (same expiry). What is your max profit, max loss, and breakeven?",
+      "difficulty": "medium",
+      "firmType": "HFT",
+      "answer": "This is a bull call spread.\n- Max loss: Net premium paid = $3 - $1 = $2 (if S ≤ 105 at expiry)\n- Max profit: (110-105) - $2 = $3 (if S ≥ 110 at expiry)\n- Breakeven: 105 + 2 = $107\n\nThe spread limits both upside and downside compared to a naked call."
+    },
+    {
+      "id": "qt-002",
+      "question": "You're a market maker quoting a stock. Your bid is $99.95 and ask is $100.05. If you trade 10,000 shares per side per day, what's your expected daily P&L from the spread alone?",
+      "difficulty": "medium",
+      "firmType": "HFT",
+      "answer": "Spread = $0.10. Per round-trip: $0.10 profit.\nIf you buy 10,000 shares at bid and sell 10,000 at ask:\nDaily P&L = 10,000 × $0.10 = $1,000.\n\nIn reality, adverse selection, inventory risk, and not all orders fill at your quotes reduce this significantly."
+    },
+    {
+      "id": "qt-003",
+      "question": "Explain what gamma risk is and why it matters to an options trader.",
+      "difficulty": "hard",
+      "firmType": "Hedge Fund",
+      "answer": "Gamma measures how fast delta changes as the underlying moves. High gamma means:\n1. Delta changes rapidly → need to re-hedge frequently\n2. P&L swings are larger for given stock moves\n3. If you're short gamma (sold options), large moves hurt you in BOTH directions\n4. If you're long gamma, you benefit from large moves\n\nGamma risk is highest for at-the-money options near expiry. Market makers who sell options are typically short gamma and must actively manage this risk."
+    },
+    {
+      "id": "qt-004",
+      "question": "If implied volatility is 25% and you believe realized volatility will be 30%, how would you trade this?",
+      "difficulty": "medium",
+      "firmType": "Hedge Fund",
+      "answer": "If you believe realized vol will exceed implied vol, buy options (go long volatility):\n1. Buy straddles or strangles (buying both calls and puts)\n2. Delta-hedge to isolate the volatility exposure\n3. If realized vol is indeed 30% while IV was 25%, your gamma P&L from re-hedging will exceed the theta (time decay) you pay\n\nThis is the essence of volatility trading: you're buying vol cheap and hoping to collect more from actual price movement."
+    }
+  ],
+  "behavioral": [
+    {
+      "id": "bh-001",
+      "question": "Why do you want to work in quantitative finance?",
+      "difficulty": "easy",
+      "firmType": "General",
+      "answer": "Strong answers combine:\n1. Genuine intellectual curiosity about markets and mathematical modeling\n2. Specific examples of problems you've worked on (coursework, projects, competitions)\n3. Understanding of what the role actually involves day-to-day\n4. Alignment between your skills and the role's requirements\n\nAvoid: 'I want to make money', generic answers about 'loving math', or showing ignorance about what quants actually do."
+    },
+    {
+      "id": "bh-002",
+      "question": "Tell me about a time you used data to make a decision.",
+      "difficulty": "easy",
+      "firmType": "General",
+      "answer": "Use the STAR framework (Situation, Task, Action, Result). Good examples:\n- Analyzed data for a course project and made non-obvious findings\n- Used statistical analysis in a personal project or competition\n- Made a data-driven decision in a leadership role\n\nKey: Show your thought process — how you collected data, what analysis you performed, what you concluded, and how you communicated it."
+    },
+    {
+      "id": "bh-003",
+      "question": "How do you handle situations where you don't know the answer?",
+      "difficulty": "medium",
+      "firmType": "HFT",
+      "answer": "Good answers demonstrate:\n1. Comfort with uncertainty — 'I break the problem into parts I do understand'\n2. Structured approach — 'I identify what I need to learn and how to learn it'\n3. Humility — 'I ask for help when appropriate'\n4. Growth mindset — 'I view not knowing as an opportunity'\n\nIn a trading context: 'I quantify my uncertainty, size my positions accordingly, and update my beliefs as new information arrives.'"
+    }
+  ]
+}

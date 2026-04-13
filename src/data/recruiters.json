@@ -1,0 +1,12 @@
+[
+  { "id": "optiver", "name": "Optiver", "openDate": "Aug 15", "role": "Quantitative Trader", "type": "Trading" },
+  { "id": "jane-street", "name": "Jane Street", "openDate": "Aug 01", "role": "Quantitative Researcher", "type": "Trading" },
+  { "id": "citadel", "name": "Citadel", "openDate": "Aug 10", "role": "Quantitative Researcher", "type": "Hedge Fund" },
+  { "id": "two-sigma", "name": "Two Sigma", "openDate": "Aug 20", "role": "Quantitative Software Engineer", "type": "Hedge Fund" },
+  { "id": "hrt", "name": "Hudson River Trading", "openDate": "Sep 01", "role": "Algorithm Developer", "type": "Trading" },
+  { "id": "sig", "name": "Susquehanna (SIG)", "openDate": "Sep 15", "role": "Quantitative Trader", "type": "Trading" },
+  { "id": "five-rings", "name": "Five Rings", "openDate": "Aug 25", "role": "Quantitative Researcher", "type": "Trading" },
+  { "id": "point72", "name": "Point72", "openDate": "Aug 05", "role": "Data Scientist", "type": "Hedge Fund" },
+  { "id": "de-shaw", "name": "D. E. Shaw", "openDate": "Sep 10", "role": "Quantitative Analyst", "type": "Hedge Fund" },
+  { "id": "drw", "name": "DRW", "openDate": "Sep 05", "role": "Quantitative Trader", "type": "Trading" }
+]

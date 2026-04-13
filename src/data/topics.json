@@ -1,0 +1,571 @@
+[
+  {
+    "id": "probability",
+    "title": "Probability & Statistics",
+    "icon": "Dice5",
+    "description": "Start here — learn what probability actually means, then build up to the tools quants use every day.",
+    "subtopics": [
+      {
+        "id": "what-is-probability",
+        "title": "What is Probability?",
+        "level": "foundations",
+        "content": "Probability is simply a way of measuring how likely something is to happen. It's a number between 0 and 1:\n\n• 0 means it's impossible (e.g., rolling a 7 on a normal die)\n• 1 means it's certain (e.g., the sun rising tomorrow)\n• 0.5 means it's a coin flip — equally likely to happen or not\n\nThink of it this way: if you flip a coin, there are 2 possible outcomes (heads or tails), and 1 of them is heads. So the probability of heads is 1 out of 2, or 1/2 = 0.5 = 50%.\n\nThe basic formula is:\n\nP(something happening) = (ways it can happen) / (total possible outcomes)\n\nThis is the starting point for everything in quantitative finance. Before you can price an option or build a trading model, you need to understand probability.",
+        "formula": "P(A) = \\frac{\\text{favorable outcomes}}{\\text{total outcomes}}",
+        "variables": [
+          {
+            "symbol": "P(A)",
+            "desc": "The mathematical probability of Event 'A' happening"
+          },
+          {
+            "symbol": "\\text{favorable outcomes}",
+            "desc": "The number of scenarios where Event 'A' actually happens"
+          },
+          {
+            "symbol": "\\text{total outcomes}",
+            "desc": "The total number of possible scenarios"
+          }
+        ],
+        "example": "You roll a fair die. What's the probability of getting a number greater than 4?\n\nFavorable outcomes: {5, 6} → 2 outcomes\nTotal outcomes: {1, 2, 3, 4, 5, 6} → 6 outcomes\n\nP(>4) = 2/6 = 1/3 ≈ 33.3%",
+        "relatedProblems": [
+          "prob-001"
+        ],
+        "quiz": {
+          "question": "If you flip a fair coin 3 times, what is the probability of getting exactly 3 heads?",
+          "options": [
+            "1/3",
+            "1/6",
+            "1/8",
+            "1/2"
+          ],
+          "answer": 2,
+          "explanation": "Each flip is independent. 1/2 × 1/2 × 1/2 = 1/8. There are 8 total possible outcomes (HHH, HHT, HTH, etc.), and only 1 outcome is HHH."
+        },
+        "pythonSnippet": "import random\n\n# Let's simulate flipping a coin 10,000 times\nheads = 0\ntails = 0\n\nfor _ in range(10000):\n    flip = random.choice([\"Heads\", \"Tails\"])\n    if flip == \"Heads\":\n        heads += 1\n    else:\n        tails += 1\n\nprint(\"Total Heads:\", heads)\nprint(\"Total Tails:\", tails)\nprint(\"Probability of Heads:\", heads / 10000)"
+      },
+      {
+        "id": "basic-probability",
+        "title": "Counting & Combinations",
+        "level": "foundations",
+        "content": "Before calculating probabilities, you need to know how to count outcomes. There are two main tools:\n\n**Permutations** — when ORDER matters:\nHow many ways can 3 people finish a race? 3 × 2 × 1 = 6 ways.\nFormula: n! / (n-r)!\n\n**Combinations** — when ORDER doesn't matter:\nHow many ways can you choose 2 people from a group of 5? This is '5 choose 2' = 10.\nFormula: n! / (r! × (n-r)!)\n\n**Why this matters in finance:**\nPortfolio selection (choosing which stocks to include), risk scenarios (which events could happen together), and probability calculations all rely on counting correctly.",
+        "formula": "\\binom{n}{r} = \\frac{n!}{r!(n-r)!}",
+        "variables": [
+          {
+            "symbol": "\\binom{n}{r}",
+            "desc": "Read as 'n choose r', the total number of combinations possible"
+          },
+          {
+            "symbol": "n",
+            "desc": "The total number of items available to choose from"
+          },
+          {
+            "symbol": "r",
+            "desc": "The number of items you are actually selecting"
+          },
+          {
+            "symbol": "!",
+            "desc": "Factorial, meaning multiply by all smaller integers (e.g. 3! = 3 × 2 × 1)"
+          }
+        ],
+        "example": "A bag has 3 red and 5 blue balls. You draw 2 without looking. What's the probability both are red?\n\nWays to pick 2 red from 3: C(3,2) = 3\nWays to pick any 2 from 8: C(8,2) = 28\n\nP(both red) = 3/28 ≈ 10.7%",
+        "relatedProblems": [
+          "prob-001"
+        ],
+        "quiz": {
+          "question": "In a horse race with 8 horses, how many ways can the horses finish 1st, 2nd, and 3rd? (Does order matter?)",
+          "options": [
+            "336",
+            "56",
+            "512",
+            "24"
+          ],
+          "answer": 0,
+          "explanation": "Order DEFINITELY matters here (1st is different than 3rd). This is a permutation. 8 × 7 × 6 = 336 ways."
+        },
+        "pythonSnippet": "from itertools import combinations\nimport math\n\n# Let's calculate 5 choose 2 using factorial math\nn = 5\nr = 2\ncombinations_count = math.factorial(n) / (math.factorial(r) * math.factorial(n - r))\nprint(\"5 choose 2 (Math):\", combinations_count)\n\n# Or we can do it directly using itertools to list them!\nletters = [\"A\", \"B\", \"C\", \"D\", \"E\"]\npairs = list(combinations(letters, 2))\n\nprint(\"\\nAll 10 possible pairs:\")\nfor pair in pairs:\n    print(pair)"
+      },
+      {
+        "id": "conditional-probability",
+        "title": "Conditional Probability",
+        "level": "core",
+        "content": "Conditional probability answers the question: \"If I know something already happened, how does that change the odds of something else?\"\n\nFor example: What's the probability it's raining, given that someone is carrying an umbrella? The umbrella is a clue — it changes your estimate.\n\nThe formula is:\n\nP(A|B) = P(A and B both happen) / P(B happens)\n\nThe \"|\" symbol means \"given that.\" P(A|B) reads as \"the probability of A, given B.\"\n\n**Independence:** Two events are independent if knowing one gives you no information about the other. Mathematically: P(A|B) = P(A). Example: flipping two different coins — the first result doesn't affect the second.",
+        "formula": "P(A|B) = \\frac{P(A \\cap B)}{P(B)}",
+        "variables": [
+          {
+            "symbol": "P(A|B)",
+            "desc": "The probability of A happening, given we know B already happened"
+          },
+          {
+            "symbol": "P(A \\cap B)",
+            "desc": "The probability of both A and B happening together (the intersection)"
+          },
+          {
+            "symbol": "P(B)",
+            "desc": "The total probability of B happening"
+          }
+        ],
+        "example": "A deck of cards: Given that you drew a face card (J, Q, K — 12 total), what's the probability it's a King?\n\nP(King | Face card) = P(King and Face) / P(Face) = (4/52) / (12/52) = 4/12 = 1/3.",
+        "relatedProblems": [],
+        "quiz": {
+          "question": "Two fair dice are rolled. Given that the sum is 8, what is the probability that both dice show a 4?",
+          "options": [
+            "1/5",
+            "1/36",
+            "1/6",
+            "2/5"
+          ],
+          "answer": 0,
+          "explanation": "There are exactly 5 ways to roll an 8: (2,6), (6,2), (3,5), (5,3), (4,4). Since we know the sum is 8, our total outcomes shrink from 36 down to 5. Only 1 of those 5 outcomes is (4,4). So 1/5."
+        },
+        "pythonSnippet": "# Let's prove that P(King | Face Card) = 1/3\n\ncards = []\n# Create a standard deck: 1-10, J(11), Q(12), K(13) across 4 suits\nfor suit in [\"Hearts\", \"Spades\", \"Clubs\", \"Diamonds\"]:\n    for val in range(1, 14):\n        cards.append(val)\n\n# Filter ONLY the face cards (our Given condition)\nface_cards = [c for c in cards if c >= 11]\n\n# Filter the face cards that are kings\nkings = [c for c in face_cards if c == 13]\n\nprint(\"Total Face Cards:\", len(face_cards))\nprint(\"Number of Kings:\", len(kings))\nprint(\"P(King | Face Card) =\", len(kings) / len(face_cards))"
+      },
+      {
+        "id": "bayes-theorem",
+        "title": "Bayes' Theorem",
+        "level": "core",
+        "content": "Bayes' Theorem is one of the most powerful ideas in probability. It lets you update your beliefs when you get new evidence.\n\nThe intuition: You have a guess about something (your \"prior\"). Then you see evidence. Bayes' Theorem tells you exactly how to update your guess.\n\nP(A|B) = P(B|A) × P(A) / P(B)\n\n**In plain English:**\n- P(A): What you believed before seeing evidence\n- P(B|A): How likely the evidence is, IF your belief is correct\n- P(B): How likely the evidence is overall\n- P(A|B): Your updated belief after seeing evidence\n\n**Why quants care:** Algorithms constantly update predictions based on new market data. Bayes' Theorem is the mathematical foundation for this.",
+        "formula": "P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}",
+        "variables": [
+          {
+            "symbol": "P(A|B)",
+            "desc": "Your updated belief in A after seeing evidence B (the 'posterior')"
+          },
+          {
+            "symbol": "P(B|A)",
+            "desc": "How likely you are to see evidence B, assuming belief A is actually true (the 'likelihood')"
+          },
+          {
+            "symbol": "P(A)",
+            "desc": "Your initial belief in A before seeing any evidence (the 'prior')"
+          },
+          {
+            "symbol": "P(B)",
+            "desc": "The overall probability of seeing evidence B regardless of A"
+          }
+        ],
+        "example": "A drug test is 99% accurate. Only 0.5% of people use the drug. If someone tests positive, are they actually a user?\n\nP(User|Positive) = (0.99 × 0.005) / (0.99 × 0.005 + 0.01 × 0.995) ≈ 33.2%\n\nSurprisingly, despite the test being 99% accurate, a positive result only means a 33% chance of actual use! This is because the base rate (0.5%) is so low.",
+        "relatedProblems": [
+          "prob-001",
+          "prob-002"
+        ]
+      },
+      {
+        "id": "expected-value",
+        "title": "Expected Value & Variance",
+        "level": "core",
+        "content": "Expected value is the average outcome you'd get if you repeated something forever. It's the single most important concept in quantitative decision-making.\n\n**Expected Value (EV):** Multiply each outcome by its probability, then add them up.\n\nE[X] = Σ (outcome × probability of that outcome)\n\n**Variance** measures how spread out the outcomes are. High variance = more unpredictable.\n\n**Standard Deviation** = √Variance — tells you the typical distance from the average.\n\n**In finance:**\n- Expected value = your average return\n- Standard deviation = your risk\n- Almost every trading decision comes down to: Is the expected value positive? Is the risk acceptable?",
+        "formula": "E[X] = \\sum_{i} x_i \\cdot P(X = x_i), \\quad \\text{Var}(X) = E[X^2] - (E[X])^2",
+        "variables": [
+          {
+            "symbol": "E[X]",
+            "desc": "The Expected Value, or overall average outcome"
+          },
+          {
+            "symbol": "\\sum",
+            "desc": "Sigma symbol, meaning to 'sum up' or add everything together"
+          },
+          {
+            "symbol": "x_i",
+            "desc": "A specific possible outcome value (e.g. winning $10)"
+          },
+          {
+            "symbol": "P(X = x_i)",
+            "desc": "The probability of that specific outcome happening"
+          },
+          {
+            "symbol": "\\text{Var}(X)",
+            "desc": "The Variance, or how wildly spread out the possible outcomes are from the expected value"
+          }
+        ],
+        "example": "A bet: win $10 with 40% chance, lose $5 with 60% chance.\n\nE[X] = (10 × 0.4) + (-5 × 0.6) = 4 - 3 = $1\n\nThe expected value is +$1, so on average you make money. But you should also consider the variance — you could lose several times in a row before seeing the profit.",
+        "relatedProblems": [
+          "prob-002"
+        ]
+      },
+      {
+        "id": "distributions",
+        "title": "Distributions",
+        "level": "core",
+        "content": "Probability distributions describe how the values of a random variable are spread. Key distributions for quant finance:\n\n**Normal (Gaussian):** The bell curve — central to finance via the CLT. Stock returns are often assumed normal.\n\n**Poisson:** Models event counts in fixed intervals. Used for modeling trade arrivals, defaults.\n\n**Binomial:** Number of successes in n independent trials. Foundation of the binomial options pricing model.\n\n**Exponential:** Time between events in a Poisson process. Used in survival analysis & duration modeling.",
+        "formula": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}",
+        "example": "If daily stock returns follow N(0.05%, 1.5%), there's about a 68% chance the return falls between -1.45% and 1.55%.",
+        "relatedProblems": []
+      },
+      {
+        "id": "law-of-large-numbers",
+        "title": "Law of Large Numbers",
+        "level": "advanced",
+        "content": "The Law of Large Numbers (LLN) states that as the number of trials increases, the sample mean converges to the expected value.\n\n**Weak LLN:** Sample mean converges in probability to the population mean.\n**Strong LLN:** Sample mean converges almost surely to the population mean.\n\nThis is why casinos always win in the long run, and why large portfolios can be more predictable than individual assets.",
+        "formula": "\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i \\xrightarrow{P} \\mu \\text{ as } n \\to \\infty",
+        "example": "Flipping a fair coin 10 times might give 7 heads. Flipping 10,000 times will give very close to 50% heads.",
+        "relatedProblems": []
+      },
+      {
+        "id": "central-limit-theorem",
+        "title": "Central Limit Theorem",
+        "level": "advanced",
+        "content": "The Central Limit Theorem (CLT) states that the sum of many independent random variables tends toward a normal distribution, regardless of the underlying distribution.\n\nFor i.i.d. random variables with mean μ and variance σ²:\n\nThe CLT is the theoretical justification for using the normal distribution in finance, even when individual returns aren't exactly normal.",
+        "formula": "\\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}} \\xrightarrow{d} N(0, 1)",
+        "example": "Average daily returns over a month tend to be approximately normally distributed, even in the crypto market.",
+        "relatedProblems": []
+      },
+      {
+        "id": "monte-carlo",
+        "title": "Monte Carlo Simulation",
+        "level": "advanced",
+        "content": "Monte Carlo simulation uses repeated random sampling to estimate mathematical results. It's a cornerstone quant technique for:\n\n- **Options Pricing:** Simulating thousands of price paths to estimate option values\n- **Risk Management:** Estimating VaR and tail risk\n- **Portfolio Optimization:** Exploring the full distribution of outcomes\n\n**Steps:**\n1. Define the model and parameters\n2. Generate random samples\n3. Compute the quantity of interest for each sample\n4. Aggregate results (mean, percentiles, etc.)",
+        "formula": "\\hat{\\theta} = \\frac{1}{N}\\sum_{i=1}^{N} f(X_i), \\quad X_i \\sim \\text{some distribution}",
+        "example": "To price a European call: simulate 100,000 stock price paths using GBM, compute payoff for each, then average and discount.",
+        "relatedProblems": []
+      }
+    ]
+  },
+  {
+    "id": "linear-algebra",
+    "title": "Linear Algebra",
+    "icon": "Grid3x3",
+    "description": "Vectors, matrices, and transformations — the language of portfolio optimization and factor models.",
+    "subtopics": [
+      {
+        "id": "vectors-matrices",
+        "title": "Vectors & Matrices",
+        "content": "Vectors and matrices are the fundamental data structures in quantitative finance. Portfolio returns are vectors, covariance structures are matrices.\n\n**Vectors:** Ordered lists of numbers — an n-asset portfolio is a vector in R^n.\n**Matrices:** 2D arrays — covariance matrices, transition matrices, etc.\n\n**Key Operations:** Addition, scalar multiplication, dot product, matrix multiplication, transpose.",
+        "formula": "\\mathbf{r}_p = \\mathbf{w}^T \\mathbf{r} = \\sum_{i=1}^{n} w_i r_i",
+        "example": "A portfolio with weights w = [0.4, 0.6] and returns r = [5%, 8%] has portfolio return = 0.4(5%) + 0.6(8%) = 6.8%.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "eigenvalues",
+        "title": "Eigenvalues & Eigenvectors",
+        "content": "An eigenvector of a matrix A is a non-zero vector v such that Av = λv, where λ is the corresponding eigenvalue.\n\n**In Finance:**\n- PCA uses eigenvalues to identify the most important risk factors\n- The largest eigenvalue of a correlation matrix represents the market factor\n- Random Matrix Theory helps distinguish signal from noise in correlation matrices.",
+        "formula": "A\\mathbf{v} = \\lambda\\mathbf{v}",
+        "example": "In PCA of stock returns, the first principal component (largest eigenvalue) typically explains 30-40% of variance and corresponds to the 'market' factor.",
+        "relatedProblems": [],
+        "level": "core"
+      },
+      {
+        "id": "pca",
+        "title": "PCA Intuition",
+        "content": "Principal Component Analysis (PCA) reduces the dimensionality of data by finding orthogonal directions of maximum variance.\n\n**Steps:**\n1. Standardize the data\n2. Compute the covariance matrix\n3. Find eigenvalues and eigenvectors\n4. Select top k components\n5. Project data onto new axes\n\nIn finance, PCA on yield curves typically reveals 3 factors: level, slope, and curvature.",
+        "formula": "\\mathbf{Z} = \\mathbf{X} \\mathbf{W}_k, \\quad \\text{where } \\mathbf{W}_k \\text{ are top-}k \\text{ eigenvectors}",
+        "example": "Applying PCA to the UST yield curve usually shows that ~98% of variance is explained by 3 principal components.",
+        "relatedProblems": [],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "calculus",
+    "title": "Calculus & Stochastic Calc",
+    "icon": "TrendingUp",
+    "description": "From basic derivatives to Itô's Lemma — the engine behind derivatives pricing.",
+    "subtopics": [
+      {
+        "id": "derivatives-integrals",
+        "title": "Derivatives & Integrals Review",
+        "content": "Derivatives measure rates of change; integrals measure accumulation. Both are essential for continuous-time finance.\n\n**Key Rules:**\n- Power rule: d/dx(xⁿ) = nxⁿ⁻¹\n- Chain rule: d/dx[f(g(x))] = f'(g(x))·g'(x)\n- Product rule: d/dx[fg] = f'g + fg'\n\n**In Finance:**\n- Option Greeks are derivatives of the option price\n- Continuous compounding uses exponentials and logs\n- Present values require integration",
+        "formula": "\\frac{d}{dx}[e^{rx}] = re^{rx}, \\quad \\int_0^T e^{-rt} dt = \\frac{1 - e^{-rT}}{r}",
+        "example": "The continuously compounded value of $100 at 5% for 2 years: 100·e^(0.05×2) = $110.52.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "brownian-motion",
+        "title": "Brownian Motion",
+        "content": "Brownian Motion (Wiener process) is the mathematical model for random continuous movement. It's the foundation of stochastic calculus.\n\n**Properties of standard Brownian motion W(t):**\n1. W(0) = 0\n2. Independent increments\n3. W(t) - W(s) ~ N(0, t-s) for t > s\n4. Continuous paths\n\nGeometric Brownian Motion (GBM) models stock prices: dS = μS dt + σS dW.",
+        "formula": "dS_t = \\mu S_t \\, dt + \\sigma S_t \\, dW_t",
+        "example": "A stock at $100 with μ=10%, σ=20%. Over dt=1 day, the expected change is about $100(0.1/252) ≈ $0.04, plus a random shock.",
+        "relatedProblems": [
+          "prob-010"
+        ],
+        "level": "core"
+      },
+      {
+        "id": "itos-lemma",
+        "title": "Itô's Lemma",
+        "content": "Itô's Lemma is the chain rule of stochastic calculus. It tells you how to find the differential of a function of a stochastic process.\n\nFor a function f(S,t) where S follows dS = μS dt + σS dW:\n\ndf = (∂f/∂t + μS ∂f/∂S + ½σ²S² ∂²f/∂S²) dt + σS ∂f/∂S dW\n\n**The crucial difference from regular calculus:** the ½σ²S² ∂²f/∂S² term, which arises because (dW)² = dt.\n\nApplying Itô's Lemma to f(S) = ln(S) under GBM gives the Black-Scholes derivation.",
+        "formula": "df = \\left(\\frac{\\partial f}{\\partial t} + \\mu S \\frac{\\partial f}{\\partial S} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 f}{\\partial S^2}\\right)dt + \\sigma S \\frac{\\partial f}{\\partial S} dW",
+        "example": "For f = ln(S) under GBM: d(ln S) = (μ - σ²/2)dt + σdW, showing that log returns are normally distributed.",
+        "relatedProblems": [
+          "prob-010"
+        ],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "markets",
+    "title": "Financial Markets & Instruments",
+    "icon": "BarChart3",
+    "description": "Stocks, bonds, derivatives — understanding the products quants work with daily.",
+    "subtopics": [
+      {
+        "id": "stocks",
+        "title": "Stocks",
+        "content": "Stocks represent ownership shares in a company. They are the most basic financial instrument.\n\n**Key Concepts:**\n- Market cap = Share price × Shares outstanding\n- P/E ratio = Price / Earnings per share\n- Dividends: periodic cash payments to shareholders\n- Stock splits and buybacks\n\n**For Quants:** Stock returns are the primary modeling target. Log-returns are preferred for their additive properties.",
+        "formula": "r_t = \\ln\\left(\\frac{S_t}{S_{t-1}}\\right)",
+        "example": "If a stock goes from $100 to $105, the simple return is 5% and the log return is ln(105/100) = 4.88%.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "options",
+        "title": "Options (Calls & Puts)",
+        "content": "Options give the holder the right (not obligation) to buy or sell an asset at a specified price on or before a specified date.\n\n**Call Option:** Right to BUY at strike price K. Payoff = max(S-K, 0)\n**Put Option:** Right to SELL at strike price K. Payoff = max(K-S, 0)\n\n**Key Terms:**\n- Strike (K): the agreed price\n- Expiry (T): when the option expires\n- Premium: the price paid for the option\n- In/At/Out of the money",
+        "formula": "\\text{Call Payoff} = \\max(S_T - K, 0), \\quad \\text{Put Payoff} = \\max(K - S_T, 0)",
+        "example": "A call option with K=100 when stock is at 110 at expiry has payoff = max(110-100, 0) = $10.",
+        "relatedProblems": [
+          "prob-005"
+        ],
+        "level": "core"
+      },
+      {
+        "id": "market-microstructure",
+        "title": "Market Microstructure",
+        "content": "Market microstructure studies the mechanisms and rules by which securities are traded.\n\n**Key Concepts:**\n- Bid-Ask spread: the difference between the highest buy and lowest sell price\n- Order book: queued limit orders at various price levels\n- Market makers: provide liquidity by quoting both sides\n- Latency: time delay in executing orders (critical for HFT)\n\n**Why Quants Care:** Many trading strategies are microstructure-based, exploiting short-term price patterns, order flow, or latency advantages.",
+        "formula": "\\text{Spread} = \\text{Ask} - \\text{Bid}, \\quad \\text{Mid} = \\frac{\\text{Ask} + \\text{Bid}}{2}",
+        "example": "If a stock has a bid of $99.98 and ask of $100.02, the spread is $0.04 and the mid-price is $100.00.",
+        "relatedProblems": [],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "options-pricing",
+    "title": "Options & Derivatives Pricing",
+    "icon": "LineChart",
+    "description": "Black-Scholes, Greeks, and the models that define quantitative finance.",
+    "subtopics": [
+      {
+        "id": "black-scholes",
+        "title": "Black-Scholes Model",
+        "content": "The Black-Scholes model provides a theoretical price for European options. It assumes:\n\n1. Stock follows GBM with constant volatility\n2. No dividends\n3. Risk-free rate is constant\n4. No transaction costs\n5. Continuous trading possible\n\n**The Formula:**\nCall = S·N(d₁) - K·e^(-rT)·N(d₂)\nPut = K·e^(-rT)·N(-d₂) - S·N(-d₁)\n\nwhere d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T) and d₂ = d₁ - σ√T",
+        "formula": "C = S_0 N(d_1) - K e^{-rT} N(d_2), \\quad d_1 = \\frac{\\ln(S_0/K) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}}",
+        "example": "S=100, K=100, r=5%, σ=20%, T=1 year: d₁=0.35, d₂=0.15, C ≈ $10.45.",
+        "relatedProblems": [
+          "prob-006"
+        ],
+        "level": "foundations"
+      },
+      {
+        "id": "greeks",
+        "title": "The Greeks",
+        "content": "Greeks measure the sensitivity of option prices to various factors.\n\n**Delta (Δ):** Rate of change of option price w.r.t. underlying price. Call delta ∈ [0,1].\n**Gamma (Γ):** Rate of change of delta w.r.t. underlying price. Measures convexity.\n**Vega (ν):** Sensitivity to volatility changes.\n**Theta (Θ):** Time decay — how much value the option loses per day.\n**Rho (ρ):** Sensitivity to interest rate changes.\n\nTraders use Greeks to hedge and manage risk.",
+        "formula": "\\Delta = \\frac{\\partial C}{\\partial S}, \\quad \\Gamma = \\frac{\\partial^2 C}{\\partial S^2}, \\quad \\Theta = \\frac{\\partial C}{\\partial t}",
+        "example": "If a call has Δ=0.6, a $1 increase in the stock price increases the call value by approximately $0.60.",
+        "relatedProblems": [],
+        "level": "core"
+      },
+      {
+        "id": "put-call-parity",
+        "title": "Put-Call Parity",
+        "content": "Put-call parity is a fundamental no-arbitrage relationship between European calls and puts with the same strike and expiry.\n\nC - P = S - K·e^(-rT)\n\nOr equivalently: C + K·e^(-rT) = P + S\n\nThis means a portfolio of a call + discounted strike = portfolio of a put + stock. Any violation creates an arbitrage opportunity.",
+        "formula": "C - P = S_0 - K e^{-rT}",
+        "example": "If S=100, K=100, r=5%, T=1yr, C=10.45, then P = 10.45 - 100 + 100·e^(-0.05) = $5.57.",
+        "relatedProblems": [
+          "prob-006"
+        ],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "fixed-income",
+    "title": "Fixed Income",
+    "icon": "Landmark",
+    "description": "Bond pricing, yield curves, and interest rate risk — the other half of Wall Street.",
+    "subtopics": [
+      {
+        "id": "bond-pricing",
+        "title": "Bond Pricing",
+        "content": "A bond's price is the present value of its future cash flows — coupons plus face value.\n\n**Price = Σ C/(1+y)^t + F/(1+y)^n**\n\nwhere C = coupon payment, F = face value, y = yield, n = number of periods.\n\n**Key Relationships:**\n- Price and yield are inversely related\n- Higher coupon → less price sensitivity to yield changes\n- Longer maturity → more price sensitivity",
+        "formula": "P = \\sum_{t=1}^{n} \\frac{C}{(1+y)^t} + \\frac{F}{(1+y)^n}",
+        "example": "A 5-year bond with $50 annual coupon, $1000 face, and 6% yield: P = 50/1.06 + 50/1.06² + ... + 1050/1.06⁵ = $957.88.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "duration-convexity",
+        "title": "Duration & Convexity",
+        "content": "Duration measures a bond's sensitivity to interest rate changes. Convexity measures how duration changes as yields change.\n\n**Macaulay Duration:** Weighted average time to receive cash flows.\n**Modified Duration:** Measures percentage price change per 1% yield change: D_mod = D_mac / (1+y)\n\n**Convexity** is always positive for non-callable bonds and provides a more accurate estimate for large yield changes.\n\nΔP/P ≈ -D_mod × Δy + ½ × Convexity × (Δy)²",
+        "formula": "D_{\\text{mod}} = \\frac{D_{\\text{mac}}}{1 + y}, \\quad \\frac{\\Delta P}{P} \\approx -D_{\\text{mod}} \\cdot \\Delta y + \\frac{1}{2} C \\cdot (\\Delta y)^2",
+        "example": "A bond with modified duration 7 and convexity 60. If yield rises by 1%: ΔP/P ≈ -7(0.01) + 0.5(60)(0.0001) = -6.7%.",
+        "relatedProblems": [],
+        "level": "core"
+      }
+    ]
+  },
+  {
+    "id": "portfolio",
+    "title": "Portfolio Theory",
+    "icon": "PieChart",
+    "description": "Modern portfolio theory, CAPM, and the science of optimal asset allocation.",
+    "subtopics": [
+      {
+        "id": "risk-return",
+        "title": "Risk & Return",
+        "content": "The fundamental tradeoff in finance: higher expected returns require accepting higher risk.\n\n**Return:** The gain/loss on an investment, typically annualized.\n**Risk:** Usually measured by standard deviation (volatility) of returns.\n\nRational investors seek to maximize return for a given level of risk, or minimize risk for a given return.",
+        "formula": "\\sigma_p^2 = \\sum_i \\sum_j w_i w_j \\sigma_{ij}",
+        "example": "A stock with 15% expected return and 25% volatility vs. bonds with 5% return and 5% volatility.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "capm",
+        "title": "CAPM",
+        "content": "The Capital Asset Pricing Model (CAPM) relates an asset's expected return to its systematic risk (beta).\n\nE[Ri] = Rf + βi(E[Rm] - Rf)\n\n**Beta** measures how much an asset moves relative to the market. β>1 means more volatile than market.\n\n**Limitations:** Assumes mean-variance optimization, single-period, homogeneous expectations. Real-world factors (size, value, momentum) often explain returns better.",
+        "formula": "E[R_i] = R_f + \\beta_i(E[R_m] - R_f), \\quad \\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\text{Var}(R_m)}",
+        "example": "If Rf=3%, E[Rm]=10%, and β=1.5, then E[Ri] = 3% + 1.5(10%-3%) = 13.5%.",
+        "relatedProblems": [],
+        "level": "core"
+      },
+      {
+        "id": "sharpe-ratio",
+        "title": "Sharpe Ratio",
+        "content": "The Sharpe Ratio measures risk-adjusted return — how much excess return you earn per unit of risk.\n\nA higher Sharpe ratio indicates better risk-adjusted performance.\n\n**Benchmarks:**\n- S < 0.5: Below average\n- 0.5 < S < 1.0: Good\n- S > 1.0: Excellent\n- S > 2.0: Outstanding (rare, sustainable)\n\nHedge funds typically target Sharpe ratios of 1.0-2.0+.",
+        "formula": "S = \\frac{R_p - R_f}{\\sigma_p}",
+        "example": "A fund with 12% return, 3% risk-free rate, and 15% volatility: S = (12-3)/15 = 0.60.",
+        "relatedProblems": [],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "programming",
+    "title": "Programming for Quants",
+    "icon": "Code",
+    "description": "Python, C++, SQL — the tools quants use to turn math into trading systems.",
+    "subtopics": [
+      {
+        "id": "python-basics",
+        "title": "Python Basics for Finance",
+        "content": "Python is the dominant language for quantitative finance research and prototyping.\n\n**Why Python?**\n- Rich ecosystem: NumPy, Pandas, SciPy, scikit-learn\n- Rapid prototyping\n- Jupyter notebooks for research\n- Integration with data providers\n\n**Key Libraries:**\n- `numpy`: Array operations, linear algebra\n- `pandas`: DataFrames for time series\n- `matplotlib`/`seaborn`: Visualization\n- `scipy.stats`: Statistical distributions and tests",
+        "formula": "",
+        "example": "import numpy as np\nreturns = np.random.normal(0.0005, 0.02, 252)  # Simulate daily returns\nsharpe = np.sqrt(252) * returns.mean() / returns.std()",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "sql-finance",
+        "title": "SQL for Financial Data",
+        "content": "SQL is essential for querying databases of trades, positions, and market data.\n\n**Common Quant SQL Tasks:**\n- Aggregating daily P&L from trade-level data\n- Joining market data with position tables\n- Window functions for rolling calculations\n- Time-series analysis with GROUP BY on dates\n\n**Key Functions:** JOIN, GROUP BY, WINDOW (OVER/PARTITION BY), CTEs",
+        "formula": "",
+        "example": "SELECT date, SUM(pnl) as daily_pnl,\n  AVG(SUM(pnl)) OVER (ORDER BY date ROWS 20 PRECEDING) as rolling_avg\nFROM trades\nGROUP BY date;",
+        "relatedProblems": [],
+        "level": "core"
+      }
+    ]
+  },
+  {
+    "id": "stats-finance",
+    "title": "Statistics for Finance",
+    "icon": "Activity",
+    "description": "Regression, time series, and volatility modeling — how quants analyze financial data.",
+    "subtopics": [
+      {
+        "id": "regression",
+        "title": "Regression Analysis",
+        "content": "Linear regression models the relationship between a dependent variable and one or more independent variables.\n\nY = α + βX + ε\n\n**In Finance:**\n- Estimating beta via regressing stock returns on market returns\n- Factor model estimation\n- Alpha generation: testing if trading signals predict returns\n\n**Key Diagnostics:** R², t-statistics, p-values, residual analysis, heteroscedasticity",
+        "formula": "\\hat{\\beta} = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}",
+        "example": "Regressing AAPL returns on SPY returns gives β ≈ 1.2, meaning AAPL is 20% more volatile than the market.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "time-series",
+        "title": "Time Series Analysis",
+        "content": "Time series analysis models data points ordered in time — essential for financial modeling.\n\n**AR(p):** Autoregressive model — current value depends on past values.\n**MA(q):** Moving average model — current value depends on past errors.\n**ARIMA(p,d,q):** Combines AR, differencing (d), and MA.\n\n**Stationarity** is key: most models require stationary data. Use differencing or log returns to achieve it.",
+        "formula": "X_t = c + \\phi_1 X_{t-1} + \\phi_2 X_{t-2} + \\cdots + \\phi_p X_{t-p} + \\epsilon_t",
+        "example": "An AR(1) model of daily returns: r_t = 0.0003 + 0.05·r_{t-1} + ε_t. The small φ₁ = 0.05 suggests low autocorrelation.",
+        "relatedProblems": [],
+        "level": "core"
+      },
+      {
+        "id": "volatility-models",
+        "title": "Volatility Models (GARCH)",
+        "content": "Volatility clustering — large moves tend to follow large moves — is a key stylized fact of financial returns. GARCH models capture this.\n\n**GARCH(1,1):**\nσ²_t = ω + α·ε²_{t-1} + β·σ²_{t-1}\n\n- ω: long-run variance component\n- α: reaction to recent shocks\n- β: persistence of volatility\n- α + β < 1 for stationarity\n\nGARCH is widely used for VaR estimation and options pricing.",
+        "formula": "\\sigma_t^2 = \\omega + \\alpha \\epsilon_{t-1}^2 + \\beta \\sigma_{t-1}^2",
+        "example": "With ω=0.000002, α=0.09, β=0.90: volatility is highly persistent (α+β=0.99) and reacts strongly to recent shocks.",
+        "relatedProblems": [],
+        "level": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "brain-teasers",
+    "title": "Brain Teasers & Puzzles",
+    "icon": "Puzzle",
+    "description": "Classic logic and math puzzles used in quant interviews at top firms.",
+    "subtopics": [
+      {
+        "id": "classic-puzzles",
+        "title": "Classic Interview Puzzles",
+        "content": "Quant interviews frequently include brain teasers to test logical reasoning, creativity, and mathematical thinking under pressure.\n\n**Common Categories:**\n1. **Probability puzzles:** Coin flips, card draws, conditional probabilities\n2. **Logic puzzles:** Hat problems, liar/truth-teller, island puzzles\n3. **Optimization:** Egg drop, weighing problems\n4. **Measurement:** Water jug, rope burning\n\n**How to Approach:**\n- Clearly state your assumptions\n- Think about edge cases\n- Work through small examples first\n- Use expected value and state-based reasoning",
+        "formula": "",
+        "example": "The Egg Drop problem: Find the critical floor for egg breaking in a 100-story building with 2 eggs, minimizing worst-case drops.",
+        "relatedProblems": [
+          "prob-003",
+          "prob-004",
+          "prob-008"
+        ],
+        "level": "foundations"
+      }
+    ]
+  },
+  {
+    "id": "mental-math",
+    "title": "Mental Math & Estimation",
+    "icon": "Calculator",
+    "description": "Quick arithmetic, Fermi estimation, and order-of-magnitude reasoning.",
+    "subtopics": [
+      {
+        "id": "fermi-estimation",
+        "title": "Fermi Estimation",
+        "content": "Fermi problems require estimating quantities that seem impossible to calculate. They test structured thinking and order-of-magnitude reasoning.\n\n**Method:**\n1. Break the problem into smaller, estimable parts\n2. Estimate each part\n3. Multiply/combine estimates\n4. Sanity-check the result\n\n**Common in interviews at:** Jane Street, Citadel, Two Sigma\n\n**Examples:**\n- How many piano tuners are in Chicago?\n- How many golf balls fit in a school bus?\n- What is the daily trading volume of the NYSE in dollars?",
+        "formula": "",
+        "example": "Golf balls in a school bus: Bus volume ≈ 2.5×2×7=35m³. Golf ball volume ≈ 4/3π(0.02)³ ≈ 3.4×10⁻⁵ m³. Fill ~65%: ≈ 670,000 balls.",
+        "relatedProblems": [
+          "prob-009"
+        ],
+        "level": "foundations"
+      },
+      {
+        "id": "arithmetic-tricks",
+        "title": "Quick Arithmetic Tricks",
+        "content": "Speed and accuracy in mental math are tested in many quant interviews, especially at trading firms.\n\n**Key Tricks:**\n- **Multiplying by 11:** 23×11 = 253 (split and add: 2_5_3)\n- **Squaring numbers near 50:** 48² = (48-50)×100 + 50² + (48-50)² = -200+2500+4 = 2304... Actually: 48² = (50-2)² = 2500-200+4 = 2304\n- **Percentage tricks:** 15% of 80 = 80% of 15 = 12\n- **Fraction to decimal shortcuts:** 1/7 ≈ 0.143, 1/8 = 0.125, 1/9 ≈ 0.111\n\nPractice makes these automatic in high-pressure interviews.",
+        "formula": "",
+        "example": "17 × 13: Think (17×10) + (17×3) = 170 + 51 = 221. Or: (15×13) + (2×13) = 195 + 26 = 221.",
+        "relatedProblems": [
+          "prob-009"
+        ],
+        "level": "core"
+      }
+    ]
+  },
+  {
+    "id": "career",
+    "title": "Career & Recruiting Guide",
+    "icon": "Briefcase",
+    "description": "Navigating quant roles, target firms, timelines, and recruiting strategies.",
+    "subtopics": [
+      {
+        "id": "quant-roles",
+        "title": "Quant Roles Explained",
+        "content": "The quant umbrella covers several distinct roles:\n\n**Quantitative Researcher (QR):** Develops mathematical models and trading strategies. Heavy on statistics, ML, and research. Think: PhD-level work.\n\n**Quantitative Trader (QT):** Executes and manages trades, often using quantitative strategies. Needs strong intuition + math. High-pressure, P&L focused.\n\n**Quantitative Developer (QD):** Builds the systems that power quant strategies — low-latency execution, data pipelines, risk engines. Software engineering + finance.\n\n**Strat (Strategist):** Common at Goldman, Morgan Stanley. Hybrid role blending modeling, pricing, and client work.",
+        "formula": "",
+        "example": "At Jane Street, traders are expected to do both quantitative analysis and live trading. At Two Sigma, QR and QD roles are more separated.",
+        "relatedProblems": [],
+        "level": "foundations"
+      },
+      {
+        "id": "recruiting-timeline",
+        "title": "Recruiting Timeline",
+        "content": "Quant recruiting moves FAST — here's the typical timeline for internships:\n\n**Sophomore Year (Sept-Nov):** Applications open at top firms (JS, Citadel, Two Sigma). Many start even earlier.\n**Oct-Jan:** Phone screens and first-round interviews (math/probability questions)\n**Jan-Mar:** Superdays — on-site interviews with multiple rounds\n**Mar-Apr:** Offers extended\n\n**For Full-Time:** Similar timeline but during junior year.\n\n**Key Advice:**\n- Start networking early\n- Practice probability and brain teasers daily\n- Build a strong quantitative project portfolio\n- Target both quant firms and quant roles at banks",
+        "formula": "",
+        "example": "A typical Jane Street internship interview: 3 rounds — mental math/probability, trading game, behavioral.",
+        "relatedProblems": [],
+        "level": "core"
+      }
+    ]
+  }
+]

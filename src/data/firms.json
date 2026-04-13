@@ -1,0 +1,74 @@
+[
+  {
+    "id": "jane-street",
+    "name": "Jane Street",
+    "type": "Proprietary Trading",
+    "description": "One of the world's largest market makers. Known for rigorous mathematical interviews and collaborative culture. Trading in equities, bonds, options, and ETFs globally.",
+    "interviewStyle": "Multiple rounds of probability puzzles, mental math, market-making games, and strategy discussions. Emphasis on clear thinking under pressure.",
+    "lookingFor": ["Strong probability and combinatorics", "Fast mental math", "Game theory intuition", "Collaborative problem solving"],
+    "tags": ["Market Making", "ETFs", "Options"]
+  },
+  {
+    "id": "citadel",
+    "name": "Citadel / Citadel Securities",
+    "type": "Hedge Fund / Market Maker",
+    "description": "Citadel LLC is a multi-strategy hedge fund. Citadel Securities is a leading market maker. Both hire extensively in quantitative roles across research, trading, and engineering.",
+    "interviewStyle": "Technical screens with probability, statistics, and coding. Superdays include brainteasers, case studies, and behavioral rounds. Very structured process.",
+    "lookingFor": ["Statistics and probability", "Python/C++ coding", "Market intuition", "Competitive drive"],
+    "tags": ["Multi-Strategy", "Market Making", "Global Macro"]
+  },
+  {
+    "id": "two-sigma",
+    "name": "Two Sigma",
+    "type": "Systematic Hedge Fund",
+    "description": "A technology-driven investment firm that applies data science, AI, and engineering to find value in the world's data. Strong engineering and research culture.",
+    "interviewStyle": "Heavy emphasis on coding, statistics, and machine learning. Separate tracks for QR and QE roles. Research interviews include presenting past work.",
+    "lookingFor": ["Machine learning and statistics", "Strong programming (Python, C++)", "Research orientation", "Creative problem solving"],
+    "tags": ["Systematic", "Data Science", "Machine Learning"]
+  },
+  {
+    "id": "de-shaw",
+    "name": "D.E. Shaw",
+    "type": "Hedge Fund",
+    "description": "A pioneering quant hedge fund founded in 1988. Uses computational strategies across many asset classes. Known for deep intellectual rigor and long-term research focus.",
+    "interviewStyle": "Math-heavy first rounds, followed by deep technical discussions. Known for asking original and creative problems rather than standard brainteasers.",
+    "lookingFor": ["Deep mathematical thinking", "Original problem solving", "Programming ability", "Intellectual curiosity"],
+    "tags": ["Multi-Strategy", "Computational", "Research"]
+  },
+  {
+    "id": "optiver",
+    "name": "Optiver",
+    "type": "Market Maker",
+    "description": "A global electronic market maker specializing in options, ETFs, and futures. Founded in Amsterdam. Known for fast-paced trading and strong training programs.",
+    "interviewStyle": "Mental math tests (speed and accuracy), probability questions, trading games (penny simulations), and fit interviews. Very hands-on trading focus.",
+    "lookingFor": ["Quick mental arithmetic", "Probabilistic thinking", "Competitive spirit", "Cool under pressure"],
+    "tags": ["Options", "Market Making", "ETFs"]
+  },
+  {
+    "id": "hrt",
+    "name": "Hudson River Trading",
+    "type": "Automated Trading",
+    "description": "An automated trading firm that develops algorithms to provide liquidity. Pure technology and math-driven. Highly selective and engineering-focused.",
+    "interviewStyle": "Algorithms and data structures, probability, systems design. More engineering-focused than most trading firms. Coding challenges are central.",
+    "lookingFor": ["Algorithmic thinking", "Systems programming (C++)", "Low-latency systems understanding", "Mathematical modeling"],
+    "tags": ["Automated Trading", "Low Latency", "Engineering"]
+  },
+  {
+    "id": "sig",
+    "name": "SIG (Susquehanna)",
+    "type": "Trading Firm",
+    "description": "Susquehanna International Group is a global quantitative trading firm. One of the largest options trading groups. Famous for decision science and game theory approach.",
+    "interviewStyle": "Heavy focus on game theory, decision-making under uncertainty, and poker-style thinking. Trading games and expected value questions dominate.",
+    "lookingFor": ["Decision science and game theory", "Expected value thinking", "Risk assessment", "Strategic reasoning"],
+    "tags": ["Options", "Game Theory", "Decision Science"]
+  },
+  {
+    "id": "virtu",
+    "name": "Virtu Financial",
+    "type": "Electronic Market Maker",
+    "description": "A leading electronic market maker known for consistent profitability. Trades across most asset classes and venues globally. Technology-first approach.",
+    "interviewStyle": "Mix of quantitative questions, market structure knowledge, and technology discussions. Understanding of market microstructure is valued.",
+    "lookingFor": ["Market microstructure knowledge", "Statistical analysis", "Technology proficiency", "Attention to detail"],
+    "tags": ["Market Making", "Electronic Trading", "Multi-Asset"]
+  }
+]
